@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
-import Home from './pages/Home';
-import SignIn from './pages/signin';
+import Home from './pages/home';
+import SignIn from './pages/signin'
 import About from './pages/about'
 import SignUp from './pages/SignUp'
 import Profile from './pages/profile';
