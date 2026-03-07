@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom'
 
 export default function SignUp() {
 
-  const [formData, setFormData] = useState({})
+  const [formData, setFormData] = useState({});
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     setFormData({
@@ -13,6 +15,17 @@ export default function SignUp() {
   }
 
   const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      setLoading(false)
+      setError(data.message)
+      return;
+    } catch (error) {
+      setLoading(false)
+      setError(error.message)
+    }
+
+    setLoading(true);
     e.preventDefault();
 
     const res = await fetch('/api/auth/signup', {
@@ -24,7 +37,13 @@ export default function SignUp() {
     });
 
     const data = await res.json();
-    console.log(data);
+     console.log(data);
+    if (data.success == false) {
+      setLoading(false)
+      setError(data.message)
+      return;
+    }
+    setLoading(false) 
   }
 
   console.log(formData)
@@ -58,8 +77,10 @@ export default function SignUp() {
           onChange={handleChange}
         />
 
-        <button className='bg-slate-700 text-white p-3 rounded-lg uppercase hover:opacity-95 disabled:opacity-80'>
-          Sign Up
+        <button disabled={loading}
+         className='bg-slate-700 text-white p-3 rounded-lg uppercase hover:opacity-95 disabled:opacity'
+        >
+          {loading ? 'Loading...': 'Sign Up'}
         </button>
       </form>
 
@@ -70,5 +91,6 @@ export default function SignUp() {
         </Link>
       </div>
     </div>
+    {error && <p className='text-red-500'>{error}</p>}
   )
 }
