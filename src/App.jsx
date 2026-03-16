@@ -3,7 +3,7 @@ import Home from './pages/home';
 import SignIn from './pages/signin'
 import About from './pages/about'
 import SignUp from './pages/SignUp'
-import Profile from './pages/profile';
+import Profile from './pages/Profile';
 import Header from './components/Header';
 import PrivateRoute from './components/PrivateRoute';
 
