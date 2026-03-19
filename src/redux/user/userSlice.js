@@ -21,10 +21,15 @@ const userSlice = createSlice({
     SignInFailure: (state, action) => {
       state.error = action.payload;
       state.loading = false;
-    }
+    },
+
+    UpdateUser: (state, action) => {
+      state.currentUser = { ...state.currentUser, ...action.payload };
+      state.error = null;
+    },
   }
 });
 
-export const { SignInStart, SignInSuccess, SignInFailure} = userSlice.actions;
+export const { SignInStart, SignInSuccess, SignInFailure, UpdateUser } = userSlice.actions;
 
 export default userSlice.reducer;
