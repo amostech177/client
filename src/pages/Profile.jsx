@@ -1,21 +1,21 @@
 import { useSelector, useDispatch } from 'react-redux';
 import { useRef, useState } from 'react';
 import axios from 'axios';
-import { UpdateUser } from '../redux/user/userSlice.js'; // adjust path
+import { UpdateUserFailure, UpdateUserStart, UpdateUserSuccess } from '../redux/user/userSlice.js'; // adjust path
 
 export default function Profile() {
   const fileRef = useRef(null);
   const dispatch = useDispatch();
-  const { currentUser } = useSelector((state) => state.user);
+  const { currentUser, loading, error } = useSelector((state) => state.user);
 
   const [filePerc, setFilePerc] = useState(0);
-  const [fileUploadError, setFileUploadError] = useState('');
+  const [fileUploadError, setFileUploadError] = useState(false);
   const [formData, setFormData] = useState({
-    username: currentUser.username || '',
-    email: currentUser.email || '',
-    password: '',
-    avatar: currentUser.avatar || ''
+    username: currentUser?.username || '',
+    email: currentUser?.email || '',
+    avatar: currentUser?.avatar || ''
   });
+  const [updateSuccess, setUpdateSuccess] = useState(false);
 
   const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
@@ -54,18 +54,31 @@ export default function Profile() {
     }
   };
 
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.id]: e.target.value });
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const updatedUser = { ...formData };
-      if (!updatedUser.password) delete updatedUser.password; // optional
+      dispatch(UpdateUserStart());
+      const res = await fetch(`/api/user/update/${currentUser._id}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+      const data = await res.json();
+      if (data.success === false) {
+        dispatch(UpdateUserFailure(data.message));
+        return;
+      }
 
-      const res = await axios.put(`/api/user/update/${currentUser._id}`, updatedUser);
-      dispatch(UpdateUser(res.data)); // update Redux store
-      alert('Profile updated successfully!');
-    } catch (err) {
-      console.error(err);
-      alert(err.response?.data?.message || 'Profile update failed');
+      dispatch(UpdateUserSuccess(data));
+      setUpdateSuccess(true);
+    } catch (error) {
+      dispatch(UpdateUserFailure(error.message));
     }
   };
 
@@ -95,7 +108,7 @@ export default function Profile() {
 
         <img
           onClick={() => fileRef.current.click()}
-          src={formData.avatar}
+          src={formData?.avatar || currentUser.avatar}
           alt="profile"
           className="rounded-full h-24 w-24 object-cover cursor-pointer self-center mt-2"
         />
@@ -115,31 +128,34 @@ export default function Profile() {
         <input
           type="text"
           placeholder="username"
+          id="username"
+          defaultValue={currentUser.username}
           className="border p-3 rounded-lg"
-          value={formData.username}
-          onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+          onChange={handleChange}
         />
+
         <input
           type="text"
           placeholder="email"
+          id="email"
           className="border p-3 rounded-lg"
-          value={formData.email}
-          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+          defaultValue={currentUser.email}
+          onChange={handleChange}
         />
         <input
           type="password"
           placeholder="password"
+          id="password"
           className="border p-3 rounded-lg"
-          value={formData.password}
-          onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+          onChange={handleChange}
         />
 
         <button
           type="submit"
-          disabled={filePerc > 0 && filePerc < 100}
           className="bg-slate-700 text-white rounded-lg p-3 uppercase hover:opacity-95 disabled:opacity-80"
         >
-          Update
+         {loading ? 'Loading...' : 'Update'}
+        
         </button>
       </form>
 
@@ -147,6 +163,11 @@ export default function Profile() {
         <span className="text-red-700 cursor-pointer">Delete account</span>
         <span className="text-red-700 cursor-pointer">Sign Out</span>
       </div>
+      <p className='text-red-700 mt-5'>{error ? error : ''}</p>
+      <p className='text-green-700 mt-5'>
+        {updateSuccess ? 'User is updated successfully!' : ''}</p>
     </div>
   );
 }
+ 
+
