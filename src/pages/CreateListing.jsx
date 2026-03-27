@@ -1,24 +1,32 @@
 import { useState } from 'react'
 import axios from 'axios'
+import {useNavigate} from 'react-router-dom'
+
+import {useSelector} from 'react-redux'
 
 function CreateListing() {
+  const {currentUser} = useSelector(state => state.user)
+  const navigate = useNavigate();
   const [files, setFiles] = useState([]);
   const [uploading, setUploading] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     imageUrls: [],
     name: '',
     description: '',
     address: '',
-    type: 'sell',
+    type: 'rent',
     parking: false,
     furnished: false,
     offer: false,
     bedrooms: 1,
     bathrooms: 1,
-    regularPrice: 0,
-    discountPrice: 0,
+    regularPrice: 50,
+    discountPrice: 50,
   })
+  console.log(formData);
   const [imageUploadError, setImageUploadError] = useState(false)
+  const [error, setError] = useState(null);
 
   const handleImageSubmit = async () => {
     if (files.length > 0 && files.length + formData.imageUrls.length < 7) {
@@ -70,7 +78,7 @@ function CreateListing() {
   }
 
   const handleChange = (e) => {
-    if (e.target.id === 'sell' || e.target.id === 'rent') {
+    if (e.target.id === 'sale' || e.target.id === 'rent') {
       setFormData({ ...formData, type: e.target.id });
     }
     if (e.target.id === 'parking' || e.target.id === 'furnished' || e.target.id === 'offer') {
@@ -83,23 +91,39 @@ function CreateListing() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (formData.imageUrls.length < 1) {
+      setError('You must upload at least one image');
+      return;
+    }
+    if (+formData.regularPrice < +formData.discountPrice) {
+      setError('Discount price must be lower than regular price');
+      return;
+    }
+    
     try {
+      setLoading(true);
       const res = await fetch('/api/listing/create', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          userRef: currentUser._id,
+        }),
       });
       const data = await res.json();
-      if (data.success === false) {
-        alert(data.message);
+      setLoading(false);
+      if (!res.ok || data.success === false) {
+        setError(data.message || 'Failed to create listing');
         return;
       }
-      alert('Listing created successfully!');
+      setError(null);
+      navigate(`/listing/${data._id}`);
     } catch (error) {
+      setLoading(false);
       console.error('Error creating listing:', error);
-      alert('Failed to create listing');
+      setError(error.message);
     }
   }
 
@@ -109,39 +133,72 @@ function CreateListing() {
         Create a Listing
       </h1>
       <form onSubmit={handleSubmit} className='flex flex-col sm:flex gap-4'>
+
         <div className='flex flex-col gap-4 flex-1'>
-          <input type='text' placeholder='Name' className='border p-3 rounded-lg'
-            id='name' maxLength='62' minLength='10' required 
-            onChange={handleChange} value={formData.name} />
-          <textarea type='text' placeholder='Description' className='border p-3 rounded-lg'
-            id='description' required 
-            onChange={handleChange} value={formData.description} />
-          <input type='text' placeholder='Address' className='border p-3 rounded-lg'
-            id='address' required 
-            onChange={handleChange} value={formData.address} />
+
+          <input type='text'
+            placeholder='Name'
+            className='border p-3 rounded-lg'
+            id='name'
+            maxLength='62'
+            minLength='10'
+            required
+            onChange={handleChange}
+            value={formData.name}
+          />
+
+          <textarea type='text'
+            placeholder='Description'
+            className='border p-3 rounded-lg'
+            id='description'
+            required
+            onChange={handleChange}
+            value={formData.description}
+          />
+
+          <input type='text'
+            placeholder='Address'
+            className='border p-3 rounded-lg'
+            id='address'
+            required
+            onChange={handleChange}
+            value={formData.address}
+          />
+
           <div className='flex gap-6 flex-wrap'>
             <div className='flex gap-2 items-center'>
-              <input type='checkbox' id='sell' className='w-5' 
-                onChange={handleChange} checked={formData.type === 'sell'} />
+              <input type='checkbox'
+                id='sale'
+                className='w-5'
+                onChange={handleChange}
+                checked={formData.type === 'sell'} />
               <span>Sell</span>
             </div>
             <div className='flex gap-2 items-center'>
-              <input type='checkbox' id='rent' className='w-5' 
-                onChange={handleChange} checked={formData.type === 'rent'} />
+              <input type='checkbox'
+                id='rent'
+                className='w-5'
+                onChange={handleChange}
+                checked={formData.type === 'rent'}
+              />
               <span>Rent</span>
             </div>
+
             <div className='flex gap-2 items-center'>
-              <input type='checkbox' id='parking' className='w-5' 
-                onChange={handleChange} checked={formData.parking} />
+              <input type='checkbox'
+                id='parking' className='w-5'
+                onChange={handleChange}
+                checked={formData.parking}
+              />
               <span>Parking Spot</span>
             </div>
             <div className='flex gap-2 items-center'>
-              <input type='checkbox' id='furnished' className='w-5' 
+              <input type='checkbox' id='furnished' className='w-5'
                 onChange={handleChange} checked={formData.furnished} />
               <span>Furnished</span>
             </div>
             <div className='flex gap-2 items-center'>
-              <input type='checkbox' id='offer' className='w-5' 
+              <input type='checkbox' id='offer' className='w-5'
                 onChange={handleChange} checked={formData.offer} />
               <span>Offer</span>
             </div>
@@ -176,7 +233,8 @@ function CreateListing() {
             <div className='flex items-center gap-2'>
               <input type='number'
                 id='regularPrice'
-                min='1' 
+                min='50'
+                max='1000000'
                 required
                 className='p-3 border-gray-300 rounded-lg'
                 onChange={handleChange}
@@ -193,7 +251,9 @@ function CreateListing() {
               <div className='flex items-center gap-2'>
                 <input type='number'
                   id='discountPrice'
-                  min='1'
+                  min='50'
+                  max='1000000'
+                  required
                   className='p-3 border-gray-300 rounded-lg'
                   onChange={handleChange}
                   value={formData.discountPrice}
@@ -224,11 +284,11 @@ function CreateListing() {
             </button>
           </div>
           <p className='text-red-700 text-sm'>{imageUploadError && imageUploadError}</p>
-        
+
           {formData.imageUrls.length > 0 && formData.imageUrls.map((url, index) => (
             <div key={index} className='flex justify-between p-3 border items-center'>
               <img src={url} alt='listing image' className='w-20 h-20 object-cover rounded-lg' />
-              <button 
+              <button
                 type='button'
                 onClick={() => handleRemoveImage(index)}
                 className='text-red-700 p-3 rounded-lg uppercase hover:opacity-75'>
@@ -236,10 +296,27 @@ function CreateListing() {
               </button>
             </div>
           ))}
-          <button type='submit' className='p-3 bg-slate-700 rounded-lg text-white
-          uppercase hover:opacity-95 disabled:opacity-80'>Create Listing</button>
+          <button 
+            type='submit'
+            disabled={loading || uploading} 
+            className='p-3 bg-slate-700 rounded-lg text-white uppercase font-semibold disabled:opacity-80'>
+            {loading ? (
+              <span className='flex items-center justify-center gap-2'>
+                <svg className='animate-spin h-5 w-5 text-white' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24'>
+                  <circle className='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' strokeWidth='4'></circle>
+                  <path className='opacity-75' fill='currentColor' d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z'></path>
+                </svg>
+                Create listing...
+              </span>
+            ) : (
+              'Create Listing'
+            )}
+          </button>
+          {error && (
+            <p className='text-red-700 text-sm text-center mt-2'>{error}</p>
+          )}
         </div>
-       
+
       </form>
     </main>
   )
