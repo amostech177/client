@@ -1,16 +1,17 @@
 import { useSelector, useDispatch } from 'react-redux';
 import { useRef, useState } from 'react';
 import axios from 'axios';
-import { UpdateUserFailure,
-   UpdateUserStart, 
-   UpdateUserSuccess,
-    deleteUserFailure,
-     deleteUserStart, 
-     deleteUserSuccess,
-     signOutUserFailure,
-     signOutUserStart,
-     signOutUserSuccess
-     } from '../redux/user/userSlice.js'; // adjust path
+import {
+  UpdateUserFailure,
+  UpdateUserStart,
+  UpdateUserSuccess,
+  deleteUserFailure,
+  deleteUserStart,
+  deleteUserSuccess,
+  signOutUserFailure,
+  signOutUserStart,
+  signOutUserSuccess
+} from '../redux/user/userSlice.js'; // adjust path
 
 import { Link } from 'react-router-dom';
 
@@ -27,6 +28,9 @@ export default function Profile() {
     avatar: currentUser?.avatar || ''
   });
   const [updateSuccess, setUpdateSuccess] = useState(false);
+  const [showListingsError, setShowListingsError] = useState(false);
+  const [UserListings, setUserListings] = useState([]);
+
   const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
   const handleFileUpload = async (file) => {
@@ -72,7 +76,7 @@ export default function Profile() {
     e.preventDefault();
     try {
       dispatch(UpdateUserStart());
-      const res = await fetch(`/api/user/update/${currentUser._id}`, {
+      const res = await fetch(`/api/user/update/${currentUser?._id}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -95,7 +99,7 @@ export default function Profile() {
   const handleDeleteUser = async () => {
     try {
       dispatch(deleteUserStart());
-      const res = await fetch(`/api/user/delete/${currentUser._id}`, {
+      const res = await fetch(`/api/user/delete/${currentUser?._id}`, {
         method: 'DELETE',
       });
       const data = await res.json();
@@ -121,6 +125,21 @@ export default function Profile() {
       dispatch(signOutUserSuccess(data));
     } catch (error) {
       dispatch(signOutUserFailure(error.message));
+    }
+  };
+
+  const handleShowListings = async () => {
+    try {
+      setShowListingsError(false);
+      const res = await fetch(`/api/user/listings/${currentUser?._id}`);
+      const data = await res.json();
+      if (data.success === false) {
+        setShowListingsError(true);
+        return;
+      }
+      setUserListings(data);
+    } catch {
+      setShowListingsError(true);
     }
   };
 
@@ -150,7 +169,7 @@ export default function Profile() {
 
         <img
           onClick={() => fileRef.current.click()}
-          src={formData?.avatar || currentUser.avatar}
+          src={formData?.avatar || currentUser?.avatar}
           alt="profile"
           className="rounded-full h-24 w-24 object-cover cursor-pointer self-center mt-2"
         />
@@ -171,7 +190,7 @@ export default function Profile() {
           type="text"
           placeholder="username"
           id="username"
-          defaultValue={currentUser.username}
+          defaultValue={currentUser?.username}
           className="border p-3 rounded-lg"
           onChange={handleChange}
         />
@@ -181,7 +200,7 @@ export default function Profile() {
           placeholder="email"
           id="email"
           className="border p-3 rounded-lg"
-          defaultValue={currentUser.email}
+          defaultValue={currentUser?.email}
           onChange={handleChange}
         />
         <input
@@ -196,9 +215,9 @@ export default function Profile() {
           type="submit"
           className="bg-slate-700 text-white rounded-lg p-3 uppercase hover:opacity-95 disabled:opacity-80"
         >
-         {loading ? 'Loading...' : 'Update'}       
+          {loading ? 'Loading...' : 'Update'}
         </button>
-        
+
         <Link
           className="bg-green-700 text-white p-3 rounded-lg uppercase text-center hover:opacity-95"
           to={"/create-listing"}
@@ -213,9 +232,36 @@ export default function Profile() {
       </div>
       <p className='text-red-700 mt-5'>{error ? error : ''}</p>
       <p className='text-green-700 mt-5'>
-        {updateSuccess ? 'User is updated successfully!' : ''}</p>
+        {updateSuccess ? 'User is updated successfully!' : ''}
+      </p>
+      <button onClick={handleShowListings} className='text-green-700 w-full'>
+        Show Listings
+      </button>
+      <p className='text-red-700 mt-5'>
+        {showListingsError ? 'Error showing listings' : ''}
+      </p>
+
+      {UserListings && 
+      UserListings.length > 0 && (
+        <div className='flex flex-col gap-4'>
+          <h1 className='text-center mt-7 text-2xl font-semibold'>Your Listings</h1>
+          {UserListings.map((listing) => (
+            <div key={listing._id} className='border rounded-lg p-3 flex justify-between items-center gap-4'>
+              <Link to={`/listing/${listing._id}`}>
+                <img src={listing.imageUrls[0]} alt='listing cover' className='h-16 w-16 object-contain' />
+              </Link>
+              <Link to={`/listing/${listing._id}`}>
+                <p className='text-slate-700 font-semibold hover:underline truncate'>{listing.name}</p>
+              </Link>
+              <div className='flex flex-col item-center'>
+                <button className='text-red-700 uppercase'>Delete</button>
+                <button className='text-green-700 uppercase'>Edit</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
- 
 
