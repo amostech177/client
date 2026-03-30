@@ -79,7 +79,7 @@ function CreateListing() {
   }
 
   const handleChange = (e) => {
-    if (e.target.id === 'sale' || e.target.id === 'rent') {
+    if (e.target.id === 'sell' || e.target.id === 'rent') {
       setFormData({ ...formData, type: e.target.id });
     }
     if (e.target.id === 'parking' || e.target.id === 'furnished' || e.target.id === 'offer') {
@@ -169,7 +169,7 @@ function CreateListing() {
           <div className='flex gap-6 flex-wrap'>
             <div className='flex gap-2 items-center'>
               <input type='checkbox'
-                id='sale'
+                id='sell'
                 className='w-5'
                 onChange={handleChange}
                 checked={formData.type === 'sell'} />
