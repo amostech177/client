@@ -4,6 +4,7 @@ import { Swiper, SwiperSlide } from 'swiper/react';
 import SwiperCore from 'swiper';
 import { Navigation } from 'swiper/modules';
 import 'swiper/css/bundle';
+import { FaBed, FaBath, FaParking, FaCouch, FaLink, FaCheck, FaMapMarkerAlt, FaTag } from 'react-icons/fa';
 
 export default function Listing() {
   SwiperCore.use([Navigation]);
@@ -11,6 +12,7 @@ export default function Listing() {
   const [listing, setListing] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const fetchListing = async () => {
@@ -26,7 +28,7 @@ export default function Listing() {
         setListing(data);
         setLoading(false);
         setError(false);
-      } catch (error) {
+      } catch {
         setError(true);
         setLoading(false);
       }
@@ -35,40 +37,106 @@ export default function Listing() {
     fetchListing();
   }, [params.listingId])
 
-  console.log(loading);
-
   return (
     <main>
       {loading && <p className='text-center my-7 text-2xl'>Loading...</p>}
       {error && <p className='text-center my-7 text-2xl'>Something went wrong!</p>}
       {listing && !loading && !error && (
         <>
-        <Swiper navigation>
-          {listing.imageUrls.map((url) => (
-            <SwiperSlide key={url}>
-              <div
-                className='h-[550px]'
-                style={{
-                  background: `url(${url}) center no-repeat`,
-                  backgroundSize: 'cover',
-                }}
-              ></div>
-            </SwiperSlide>
-          ))}
-        </Swiper>
-        
-        
+          <Swiper navigation>
+            {listing.imageUrls.map((url) => (
+              <SwiperSlide key={url}>
+                <div
+                  className='h-[550px]'
+                  style={{
+                    backgroundImage: `url(${url})`,
+                    backgroundPosition: 'center',
+                    backgroundRepeat: 'no-repeat',
+                    backgroundSize: 'cover',
+                  }}
+                ></div>
+              </SwiperSlide>
+            ))}
+          </Swiper>
+
+          <div className='fixed top-[13%] right-[2%] z-10 border rounded-full w-12 h-12 bg-white shadow-lg flex justify-center items-center cursor-pointer hover:shadow-2xl transition-shadow duration-300'
+            onClick={() => {
+              navigator.clipboard.writeText(window.location.href);
+              setCopied(true);
+              setTimeout(() => setCopied(false), 2000);
+            }}
+          >
+            {copied ? (
+              <FaCheck className='text-green-600 text-lg' />
+            ) : (
+              <FaLink className='text-gray-600 text-lg' />
+            )}
+          </div>
+
+          <div className='max-w-4xl mx-auto p-3 my-7 flex flex-col gap-6'>
+            <div className='flex flex-col gap-2'>
+              <p className='text-2xl font-semibold text-slate-800'>
+                {listing.name} - ${listing.offer 
+                  ? listing.discountPrice.toLocaleString('en-US') 
+                  : listing.regularPrice.toLocaleString('en-US')}
+                {listing.type === 'rent' && ' / month'}
+              </p>
+              <p className='flex items-center gap-2 text-sm text-gray-600'>
+                <FaMapMarkerAlt className='text-red-500' /> {listing.address}
+              </p>
+            </div>
+
+            <div className='flex gap-4'>
+              <button className={`px-6 py-2 rounded-lg font-semibold text-white uppercase transition-all duration-200 ${
+                listing.type === 'sell' ? 'bg-red-600 hover:bg-red-700' : 'bg-slate-700 hover:bg-slate-800'
+              }`}>
+                {listing.type === 'sell' ? 'For Sale' : 'For Rent'}
+              </button>
+              {listing.offer && (
+                <button className='px-6 py-2 rounded-lg font-semibold bg-green-600 text-white hover:bg-green-700 transition-all duration-200'>
+                  <FaTag className='inline mr-2' />${(listing.regularPrice - listing.discountPrice).toLocaleString('en-US')} discount
+                </button>
+              )}
+            </div>
+
+            <div className='flex flex-wrap gap-4 text-sm md:text-base text-gray-700'>
+              <div className='flex items-center gap-2 px-3 py-1 bg-slate-100 rounded-lg'>
+                <FaBed className='text-blue-500' />
+                <span className='font-semibold'>{listing.bedrooms}</span> beds
+              </div>
+              <div className='flex items-center gap-2 px-3 py-1 bg-slate-100 rounded-lg'>
+                <FaBath className='text-blue-500' />
+                <span className='font-semibold'>{listing.bathrooms}</span> baths
+              </div>
+              <div className={`flex items-center gap-2 px-3 py-1 rounded-lg ${listing.parking ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-500'}`}>
+                <FaParking className={listing.parking ? 'text-green-600' : 'text-gray-400'} />
+                {listing.parking ? 'Parking Spot' : 'No Parking'}
+              </div>
+              <div className={`flex items-center gap-2 px-3 py-1 rounded-lg ${listing.furnished ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-500'}`}>
+                <FaCouch className={listing.furnished ? 'text-green-600' : 'text-gray-400'} />
+                {listing.furnished ? 'Furnished' : 'Not Furnished'}
+              </div>
+            </div>
+
+            <div className='flex flex-col gap-4'>
+              <p className='text-lg font-semibold text-slate-800'>Description</p>
+              <p className='text-gray-600 leading-relaxed'>{listing.description}</p>
+            </div>
+
+            <button className='bg-blue-600 text-white py-3 px-6 rounded-lg font-semibold uppercase hover:bg-blue-700 transition-all duration-200 shadow-md hover:shadow-lg'>
+              Contact Landlord
+            </button>
+          </div>
+
+          <div className='max-w-4xl mx-auto px-3 pb-8 text-sm text-gray-500 text-center'>
+            Listed on {new Date(listing.createdAt).toLocaleDateString('en-US', {
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric'
+            })}
+          </div>
         </>
-      )
-      }
+      )}
     </main>
   )
-
-
 }
-
-
-
-
-
-
