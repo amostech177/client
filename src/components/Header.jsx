@@ -18,8 +18,8 @@ export default function Header() {
             className='bg-transparent focus:outline-none w-24 sm:w-64' />
           <FaSearch className='text-slate-600' />
         </form>
-        <ul className='flex gap-4'>
-          <Link>
+        <ul className='flex gap-4 items-center'>
+          <Link to='/'>
             <li className='hidden sm:inline text-slate-700 hover:underline'>
               Home
             </li>
@@ -39,9 +39,6 @@ export default function Header() {
             <li className='text-slate-700 hover:underline'>Sign in</li> 
             )}
             </Link>
-        
-
-
         </ul>
       </div>
 
