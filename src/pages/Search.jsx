@@ -67,12 +67,15 @@ function SearchForm() {
 
   const [loading, setLoading] = useState(false);
   const [listings, setListings] = useState([]);
+  const [showMore, setShowMore] = useState(false)
+
 
   useEffect(() => {
     const urlParams = new URLSearchParams(location.search);
 
     const fetchListings = async () => {
       setLoading(true);
+      setShowMore(false);
       const fetchParams = new URLSearchParams(urlParams)
       if (fetchParams.get('sort') === 'created_at') {
         fetchParams.set('sort', 'createdAt')
@@ -87,6 +90,11 @@ function SearchForm() {
       try {
         const res = await fetch(`/api/listing/get?${searchQuery}`);
         const data = await res.json();
+        if(data.length >8) {
+          setShowMore(true);
+        } else {
+           setShowMore(false);
+        }
         setListings(Array.isArray(data) ? data : []);
       } catch {
         setListings([]);
@@ -131,6 +139,22 @@ function SearchForm() {
     const searchQuery = urlParams.toString()
     navigate(`/search?${searchQuery}`);
   }
+
+  const onShowMoreClick = async () => {
+    const numberofListings = listings.length;
+    const startIndex = numberofListings;
+    const urlParams = new URLSearchParams(location.search)
+    urlParams.set('startIndex', startIndex);
+    const searchQuery = urlParams.toString();
+    const res = await fetch(`/api/listing/get?${searchQuery}`) 
+    const data = await res.json();
+    if (data.length < 9) {
+       setShowMore(false)
+    }
+    setListings([...listings, ...data])
+   
+  }
+
 
   const sortSelectValue = sortCombos.includes(`${sidebardata.sort}_${sidebardata.order}`)
     ? `${sidebardata.sort}_${sidebardata.order}`
@@ -250,6 +274,15 @@ function SearchForm() {
 
           {!loading && listings && 
           listings.map((listing) => <ListingItem key={listing.id} listing={listing} />)}
+          {showMore && (
+            <button
+              onClick={onShowMoreClick}
+                className='text-green-700 hover:underline p-7 text-center w-full'
+              >
+                Show more
+            </button>
+          )}
+
        </div>
       </div>
     </div>
