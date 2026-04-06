@@ -1,26 +1,11 @@
 import { useEffect, useState } from 'react';
-import {useNavigate} from 'react-router-dom';
-import { useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
+import ListingItem from '../components/ListingItem';
 
-export default function Search() {
-  const navigate = useNavigate()
-  const location = useLocation();
-  const [sidebardata, setSidebardata] = useState({
-    searchTerm: '',
-    type: 'all',
-    parking: false,
-    furnished: false,
-    offer: false,
-    sort: 'created_at',
-    order: 'desc',
-  })
+const sortCombos = ['regularPrice_desc', 'regularPrice_asc', 'createdAt_desc', 'createdAt_asc']
 
-  const [loading, setLoading] = useState(false);
-  const [listings, setListings] = useState([]);
-  console.log(listings);
-
-  useEffect(() => {
-  const urlParams = new URLSearchParams(location.search);
+function parseSidebarFromSearch(search) {
+  const urlParams = new URLSearchParams(search);
 
   const searchTermFromUrl = urlParams.get('searchTerm');
   const typeFromUrl = urlParams.get('type');
@@ -29,6 +14,9 @@ export default function Search() {
   const offerFromUrl = urlParams.get('offer');
   const sortFromUrl = urlParams.get('sort');
   const orderFromUrl = urlParams.get('order');
+
+  let sortVal = sortFromUrl === 'created_at' ? 'createdAt' : sortFromUrl
+  let orderVal = orderFromUrl || 'desc'
 
   if (
     searchTermFromUrl ||
@@ -39,70 +27,114 @@ export default function Search() {
     sortFromUrl ||
     orderFromUrl
   ) {
-    setSidebardata({
+    if (!sortCombos.includes(`${sortVal || 'createdAt'}_${orderVal}`)) {
+      sortVal = 'createdAt'
+      orderVal = 'desc'
+    }
+    return {
       searchTerm: searchTermFromUrl || '',
       type: typeFromUrl || 'all',
       parking: parkingFromUrl === 'true' ? true : false,
       furnished: furnishedFromUrl === 'true' ? true : false,
       offer: offerFromUrl === 'true' ? true : false,
-      sort: sortFromUrl || 'created_at',
-      order: orderFromUrl || 'desc',
-    });
+      sort: sortVal || 'createdAt',
+      order: orderVal,
+    };
   }
 
-  const fetchListings = async () => {
-    setLoading(true);
-    const searchQuery = urlParams.toString()
-    const res = await fetch(`/api/listing/get?${searchQuery}`);
-    const data = await res.json();
-    setListings(data);
-    setLoading(false);
-  }
+  return {
+    searchTerm: '',
+    type: 'all',
+    parking: false,
+    furnished: false,
+    offer: false,
+    sort: 'createdAt',
+    order: 'desc',
+  };
+}
 
-  fetchListings();
+export default function Search() {
+  const { search } = useLocation();
+  return <SearchForm key={search} />;
+}
 
-}, [location.search]);
+function SearchForm() {
+  const navigate = useNavigate()
+  const location = useLocation();
+  const [sidebardata, setSidebardata] = useState(() =>
+    parseSidebarFromSearch(location.search)
+  )
+
+  const [loading, setLoading] = useState(false);
+  const [listings, setListings] = useState([]);
+
+  useEffect(() => {
+    const urlParams = new URLSearchParams(location.search);
+
+    const fetchListings = async () => {
+      setLoading(true);
+      const fetchParams = new URLSearchParams(urlParams)
+      if (fetchParams.get('sort') === 'created_at') {
+        fetchParams.set('sort', 'createdAt')
+      }
+      const fs = fetchParams.get('sort') || 'createdAt'
+      const fo = fetchParams.get('order') || 'desc'
+      if (!sortCombos.includes(`${fs}_${fo}`)) {
+        fetchParams.set('sort', 'createdAt')
+        fetchParams.set('order', 'desc')
+      }
+      const searchQuery = fetchParams.toString()
+      try {
+        const res = await fetch(`/api/listing/get?${searchQuery}`);
+        const data = await res.json();
+        setListings(Array.isArray(data) ? data : []);
+      } catch {
+        setListings([]);
+      }
+      setLoading(false);
+    }
+
+    fetchListings();
+
+  }, [location.search]);
 
   const handleChange = (e) => {
     if (e.target.id === 'all' || e.target.id === 'rent' || e.target.id === 'sale') {
-      setSidebardata({...sidebardata, type: e.target.id})
+      setSidebardata({ ...sidebardata, type: e.target.id })
     }
 
     if (e.target.id === 'searchTerm') {
-      setSidebardata({...sidebardata, searchTerm: e.target.value})
+      setSidebardata({ ...sidebardata, searchTerm: e.target.value })
     }
 
     if (e.target.id === 'parking' || e.target.id === 'furnished' || e.target.id === 'offer') {
-      setSidebardata({...sidebardata, [e.target.id]: e.target.checked})
+      setSidebardata({ ...sidebardata, [e.target.id]: e.target.checked })
     }
 
     if (e.target.id === 'sort_order') {
-      const sort = e.target.value.split('_')[0] || 'created_at'
+      const sort = e.target.value.split('_')[0] || 'createdAt'
       const order = e.target.value.split('_')[1] || 'desc'
-      setSidebardata({...sidebardata, sort, order});
+      setSidebardata({ ...sidebardata, sort, order });
     }
   }
 
-const handleSubmit = (e) => {
-  e.preventDefault()
-  const urlParams = new URLSearchParams()
-  urlParams.set('searchTerm', sidebardata.searchTerm)
-  urlParams.set('type', sidebardata.type)
-  urlParams.set('parking', sidebardata.parking)
-  urlParams.set('furnished', sidebardata.furnished)
-  urlParams.set('offer', sidebardata.offer)
-  urlParams.set('sort', sidebardata.sort)
-  urlParams.set('order', sidebardata.order)
-  const searchQuery = urlParams.toString()
-  navigate(`/search?${searchQuery}`);
-}
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    const urlParams = new URLSearchParams()
+    urlParams.set('searchTerm', sidebardata.searchTerm)
+    urlParams.set('type', sidebardata.type)
+    urlParams.set('parking', sidebardata.parking)
+    urlParams.set('furnished', sidebardata.furnished)
+    urlParams.set('offer', sidebardata.offer)
+    urlParams.set('sort', sidebardata.sort)
+    urlParams.set('order', sidebardata.order)
+    const searchQuery = urlParams.toString()
+    navigate(`/search?${searchQuery}`);
+  }
 
-
-
-
-
-
-
+  const sortSelectValue = sortCombos.includes(`${sidebardata.sort}_${sidebardata.order}`)
+    ? `${sidebardata.sort}_${sidebardata.order}`
+    : 'createdAt_desc'
 
   return (
     <div className='flex flex-col md:flex-row'>
@@ -187,7 +219,7 @@ const handleSubmit = (e) => {
             <label className='font-semibold'>Sort:</label>
             <select
               onChange={handleChange}
-              defaultValue={'created_at_desc'}
+              value={sortSelectValue}
               id='sort_order'
               className='border rounded-lg p-3'>
               <option value='regularPrice_desc'>Price high to low</option>
@@ -196,14 +228,29 @@ const handleSubmit = (e) => {
               <option value='createdAt_asc'>Oldest</option>
             </select>
           </div>
-          <button className='bg-slate-700 text-white p-3
+          <button type='submit' className='bg-slate-700 text-white p-3
           rounded-lg uppercase hover:opacity-95'>SEARCH</button>
         </form>
       </div>
 
-      <div className=''>
+      <div className='flex-1'>
         <h1 className='text-3xl font-semibold border-b p-3
         text-slate-700 mt-5'>Listing Results:</h1>
+
+        <div className='p-7 flex flex-wrap gap-4'>
+          {!loading && listings.length === 0 && (
+            <p className='text-xl text-slate-700'>No listings found!</p>
+          )}
+
+          {loading &&
+            (<p className='text-slate-600 text-center'>
+              Loading...
+            </p>
+            )}
+
+          {!loading && listings && 
+          listings.map((listing) => <ListingItem key={listing.id} listing={listing} />)}
+       </div>
       </div>
     </div>
   )
