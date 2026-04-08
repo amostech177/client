@@ -2,6 +2,7 @@ import { FaSearch } from 'react-icons/fa';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux'
 import { useEffect, useState } from 'react';
+import { DEFAULT_AVATAR_URL } from '../utils/defaultAvatar.js';
 
 export default function Header() {
   const { currentUser } = useSelector(state => state.user)
@@ -65,7 +66,13 @@ export default function Header() {
           <Link to='/profile'>
             {currentUser ? (
               <img className='rounded-full h-7 w-7 object-cover
-              ' src={currentUser.avatar} alt='profile' />
+              '
+                src={currentUser?.avatar || DEFAULT_AVATAR_URL}
+                alt='profile'
+                onError={(e) => {
+                  e.currentTarget.src = DEFAULT_AVATAR_URL;
+                }}
+              />
             ) : (
               <li className='text-slate-700 hover:underline'>Sign in</li>
             )}

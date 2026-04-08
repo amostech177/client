@@ -14,6 +14,7 @@ import {
 } from '../redux/user/userSlice.js'; // adjust path
 
 import { Link } from 'react-router-dom';
+import { DEFAULT_AVATAR_URL } from '../utils/defaultAvatar.js';
 
 export default function Profile() {
   const fileRef = useRef(null);
@@ -194,9 +195,12 @@ const handleListingDelete = async (listingId) => {
 
         <img
           onClick={() => fileRef.current.click()}
-          src={formData?.avatar || currentUser?.avatar}
+          src={formData?.avatar || currentUser?.avatar || DEFAULT_AVATAR_URL}
           alt="profile"
           className="rounded-full h-24 w-24 object-cover cursor-pointer self-center mt-2"
+          onError={(e) => {
+            e.currentTarget.src = DEFAULT_AVATAR_URL;
+          }}
         />
 
         <p className="text-sm self-center">
