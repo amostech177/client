@@ -43,15 +43,15 @@ export default function SignIn() {
   }
 
   return (
-    <div className='p-3 max-w-lg mx-auto'>
-      <h1 className='text-3xl text-center font-semibold my-7'>Sign In</h1>
+    <div className='mx-auto max-w-lg px-4 py-6 sm:px-6'>
+      <h1 className='my-6 text-center text-2xl font-semibold sm:my-7 sm:text-3xl'>Sign In</h1>
 
       <form onSubmit={handleSubmit} className='flex flex-col gap-4'>
 
         <input
           type="email"
           placeholder='email'
-          className='border p-3 rounded-lg'
+          className='min-h-11 rounded-lg border p-3 text-base'
           id='email'
           onChange={handleChange}
         />
@@ -59,13 +59,13 @@ export default function SignIn() {
         <input
           type="password"
           placeholder='password'
-          className='border p-3 rounded-lg'
+          className='min-h-11 rounded-lg border p-3 text-base'
           id='password'
           onChange={handleChange}
         />
 
         <button disabled={loading}
-          className='bg-slate-700 text-white p-3 rounded-lg uppercase hover:opacity-95 disabled:opacity-80'
+          className='min-h-11 rounded-lg bg-slate-700 p-3 text-base font-medium uppercase text-white hover:opacity-95 disabled:opacity-80'
         >
           {loading ? 'Loading...' : 'Sign Up'}
         </button>
@@ -75,7 +75,7 @@ export default function SignIn() {
         { error && <p className='text-red-500'>{error}</p> }
       </form>
 
-      <div className='flex gap-2 mt-5'>
+      <div className='mt-6 flex flex-wrap items-baseline gap-2 text-sm sm:text-base'>
         <p>Don't have an account?</p>
         <Link to={'/sign-up'}>
           <span className='text-blue-700'>Sign Up</span>

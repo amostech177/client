@@ -170,8 +170,8 @@ const handleListingDelete = async (listingId) => {
 
 
   return (
-    <div className="p-3 max-w-lg mx-auto">
-      <h1 className="text-3xl font-semibold text-center my-7">Profile</h1>
+    <div className="mx-auto max-w-lg px-4 py-6 sm:px-6">
+      <h1 className="my-6 text-center text-2xl font-semibold sm:my-7 sm:text-3xl">Profile</h1>
       <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
         <input
           type="file"
@@ -197,7 +197,7 @@ const handleListingDelete = async (listingId) => {
           onClick={() => fileRef.current.click()}
           src={formData?.avatar || currentUser?.avatar || DEFAULT_AVATAR_URL}
           alt="profile"
-          className="rounded-full h-24 w-24 object-cover cursor-pointer self-center mt-2"
+          className="mt-2 h-24 w-24 cursor-pointer self-center rounded-full object-cover ring-2 ring-slate-200 ring-offset-2"
           onError={(e) => {
             e.currentTarget.src = DEFAULT_AVATAR_URL;
           }}
@@ -206,6 +206,7 @@ const handleListingDelete = async (listingId) => {
         <p className="text-sm self-center">
           {fileUploadError ? (
             <span className="text-red-700">{fileUploadError}</span>
+            
           ) : filePerc > 0 && filePerc < 100 ? (
             <span className="text-slate-700">{`Uploading ${filePerc}%`}</span>
           ) : filePerc === 100 ? (
@@ -220,7 +221,7 @@ const handleListingDelete = async (listingId) => {
           placeholder="username"
           id="username"
           defaultValue={currentUser?.username}
-          className="border p-3 rounded-lg"
+          className="min-h-11 rounded-lg border p-3 text-base"
           onChange={handleChange}
         />
 
@@ -228,7 +229,7 @@ const handleListingDelete = async (listingId) => {
           type="text"
           placeholder="email"
           id="email"
-          className="border p-3 rounded-lg"
+          className="min-h-11 rounded-lg border p-3 text-base"
           defaultValue={currentUser?.email}
           onChange={handleChange}
         />
@@ -236,34 +237,38 @@ const handleListingDelete = async (listingId) => {
           type="password"
           placeholder="password"
           id="password"
-          className="border p-3 rounded-lg"
+          className="min-h-11 rounded-lg border p-3 text-base"
           onChange={handleChange}
         />
 
         <button
           type="submit"
-          className="bg-slate-700 text-white rounded-lg p-3 uppercase hover:opacity-95 disabled:opacity-80"
+          className="min-h-11 rounded-lg bg-slate-700 p-3 text-base font-medium uppercase text-white hover:opacity-95 disabled:opacity-80"
         >
           {loading ? 'Loading...' : 'Update'}
         </button>
 
         <Link
-          className="bg-green-700 text-white p-3 rounded-lg uppercase text-center hover:opacity-95"
+          className="flex min-h-11 items-center justify-center rounded-lg bg-green-700 p-3 text-center text-base font-medium uppercase text-white hover:opacity-95"
           to={"/create-listing"}
         >
           Create Listing
         </Link>
       </form>
 
-      <div className="flex justify-between mt-5">
-        <span onClick={handleDeleteUser} className="text-red-700 cursor-pointer">Delete account</span>
-        <span onClick={handleSignOut} className="text-red-700 cursor-pointer">Sign Out</span>
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <button type="button" onClick={handleDeleteUser} className="min-h-11 w-full cursor-pointer text-left text-sm text-red-700 underline-offset-2 hover:underline sm:w-auto">
+          Delete account
+        </button>
+        <button type="button" onClick={handleSignOut} className="min-h-11 w-full cursor-pointer text-left text-sm text-red-700 underline-offset-2 hover:underline sm:w-auto sm:text-right">
+          Sign Out
+        </button>
       </div>
       <p className='text-red-700 mt-5'>{error ? error : ''}</p>
       <p className='text-green-700 mt-5'>
         {updateSuccess ? 'User is updated successfully!' : ''}
       </p>
-      <button onClick={handleShowListings} className='text-green-700 w-full'>
+      <button type="button" onClick={handleShowListings} className='mt-4 min-h-11 w-full text-base font-medium text-green-700 hover:underline'>
         Show Listings
       </button>
       <p className='text-red-700 mt-5'>
@@ -275,18 +280,21 @@ const handleListingDelete = async (listingId) => {
         <div className='flex flex-col gap-4'>
           <h1 className='text-center mt-7 text-2xl font-semibold'>Your Listings</h1>
           {UserListings.map((listing) => (
-            <div key={listing._id} className='border rounded-lg p-3 flex justify-between items-center gap-4'>
-              <Link to={`/listing/${listing._id}`}>
-                <img src={listing.imageUrls[0]} alt='listing cover' className='h-16 w-16 object-contain' />
-              </Link>
-              <Link to={`/listing/${listing._id}`}>
-                <p className='text-slate-700 font-semibold hover:underline truncate'>{listing.name}</p>
-              </Link>
-              <div className='flex flex-col item-center'>
-                <button onClick={()=> handleListingDelete(listing._id)}
-                 className='text-red-700 uppercase'>Delete</button>
-                 <Link to={`/update-listing/${listing._id}`}>
-                <button className='text-green-700 uppercase'>Edit</button>
+            <div key={listing._id} className='flex flex-col gap-3 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4'>
+              <div className='flex min-w-0 flex-1 items-center gap-3'>
+                <Link to={`/listing/${listing._id}`} className='shrink-0'>
+                  <img src={listing.imageUrls[0]} alt='listing cover' className='h-16 w-16 rounded-md object-cover' />
+                </Link>
+                <Link to={`/listing/${listing._id}`} className='min-w-0 flex-1'>
+                  <p className='truncate font-semibold text-slate-700 hover:underline'>{listing.name}</p>
+                </Link>
+              </div>
+              <div className='flex shrink-0 flex-row items-center justify-end gap-3 sm:flex-col sm:items-stretch sm:justify-center'>
+                <button type="button" onClick={() => handleListingDelete(listing._id)} className='min-h-10 text-sm uppercase text-red-700 hover:underline'>
+                  Delete
+                </button>
+                <Link to={`/update-listing/${listing._id}`}>
+                  <button type="button" className='min-h-10 w-full text-sm uppercase text-green-700 hover:underline sm:w-auto'>Edit</button>
                 </Link>
               </div>
             </div>

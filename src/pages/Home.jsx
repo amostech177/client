@@ -12,7 +12,6 @@ export default function Home() {
   const [saleListings, setSaleListings] = useState([])
   const [rentListings, setRentListings] = useState([])
   SwiperCore.use([Navigation])
-  console.log(offerListings)
   useEffect(() => {
     const fetchOfferListings = async () => {
       try {
@@ -56,8 +55,8 @@ export default function Home() {
   return (
     <div>
       {/* top */}
-      <div className='flex flex-col gap-6 p-28 px-3 max-w-6xl max-auto'>
-        <h1 className='text-slate-700 font-bold text-3xl lg:text-6xl'
+      <div className='flex flex-col gap-4 px-4 pt-12 pb-10 max-w-6xl mx-auto sm:gap-6 sm:px-6 sm:pt-16 sm:pb-12 md:pt-24 md:pb-16 lg:pt-28 lg:pb-20'>
+        <h1 className='text-slate-700 font-bold text-2xl sm:text-3xl md:text-5xl lg:text-6xl'
         >Find your next <span className='text-slate-500'>perfect</span>
           <br />
           place with ease
@@ -85,7 +84,7 @@ export default function Home() {
                 center no-repeat`,
                 backgroundSize: "cover"
               }}
-                className='h-[500px]'
+                className='h-44 sm:h-56 md:h-80 lg:h-[500px]'
               ></div>
             </SwiperSlide>
           ))}
@@ -93,7 +92,7 @@ export default function Home() {
 
       {/*listing results for offer, sale and rent*/}
 
-      <div className='max-w-6xl mx-auto p-3 flex flex-col gap-8 my-10'>
+      <div className='max-w-6xl mx-auto px-4 py-8 flex flex-col gap-8 sm:px-6 sm:my-10'>
 
         {offerListings && offerListings.length > 0 && (
           <div className='my-3'>

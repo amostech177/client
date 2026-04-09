@@ -3,8 +3,8 @@ import React from 'react'
 export default function About() {
   return (
     <div>
-      <div className='py-20 px-4 max-w-6xl mx-auto'>
-        <h1 className='text-3xl font-bold mb-4 text-slate-800'>
+      <div className='mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20'>
+        <h1 className='mb-4 text-2xl font-bold text-slate-800 sm:text-3xl'>
           About Sahand Estate
         </h1>
 

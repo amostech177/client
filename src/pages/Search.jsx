@@ -162,16 +162,16 @@ function SearchForm() {
 
   return (
     <div className='flex flex-col md:flex-row'>
-      <div className='p-7 border-b-2 md:border-r-2 md:min-h-screen'>
+      <div className='border-b-2 px-4 py-6 sm:px-6 sm:py-7 md:min-h-screen md:border-r-2 md:border-b-0'>
 
-        <form onSubmit={handleSubmit} className='flex flex-col gap-8'>
-          <div className='flex items-center gap-2'>
-            <label className='whitespace-nowrap font-semibold'>Search Term:</label>
+        <form onSubmit={handleSubmit} className='flex flex-col gap-6 sm:gap-8'>
+          <div className='flex flex-col gap-2 sm:flex-row sm:items-center'>
+            <label className='shrink-0 font-semibold sm:whitespace-nowrap'>Search Term:</label>
 
             <input type='text'
               id='searchTerm'
               placeholder='Search...'
-              className='border rounded-lg p-3 w-full'
+              className='min-h-11 w-full rounded-lg border p-3 text-base sm:text-sm'
               value={sidebardata.searchTerm}
               onChange={handleChange}
             />
@@ -252,16 +252,14 @@ function SearchForm() {
               <option value='createdAt_asc'>Oldest</option>
             </select>
           </div>
-          <button type='submit' className='bg-slate-700 text-white p-3
-          rounded-lg uppercase hover:opacity-95'>SEARCH</button>
+          <button type='submit' className='min-h-11 rounded-lg bg-slate-700 p-3 text-base font-semibold uppercase text-white hover:opacity-95 sm:text-sm'>SEARCH</button>
         </form>
       </div>
 
-      <div className='flex-1'>
-        <h1 className='text-3xl font-semibold border-b p-3
-        text-slate-700 mt-5'>Listing Results:</h1>
+      <div className='min-w-0 flex-1'>
+        <h1 className='mt-4 border-b px-4 py-3 text-2xl font-semibold text-slate-700 sm:mt-5 sm:px-6 sm:text-3xl'>Listing Results:</h1>
 
-        <div className='p-7 flex flex-wrap gap-4'>
+        <div className='flex flex-wrap gap-4 px-4 py-6 sm:px-7 sm:py-7'>
           {!loading && listings.length === 0 && (
             <p className='text-xl text-slate-700'>No listings found!</p>
           )}

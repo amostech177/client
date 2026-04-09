@@ -3,13 +3,11 @@ import { MdLocationOn } from "react-icons/md"
 
 export default function ListingItem({ listing }) {
   return (
-    <div className="bg-white shadow-md hover:shadow-lg 
-    transtion-shadow overflow-hidden rounded-lg w-full sm:w-[330px]">
+    <div className="w-full overflow-hidden rounded-lg bg-white shadow-md transition-shadow hover:shadow-lg sm:w-[330px]">
       <Link to={`listing/${listing._id}`}>
         <img src={listing.imageUrls[0] || "https://th.bing.com/th?q=Real+Estate+Houses+for+Sale&w=120&h=120&c=1&rs=1&qlt=70&o=7&cb=1&dpr=1.3&pid=InlineBlock&rm=3&mkt=en-WW&cc=KE&setlang=en&adlt=moderate&t=1&mw=247"}
          alt='listing cover'
-          className='h-[320px] sm:h-[220px] w-full object-cover
-        hover:scale-105 transition-scale duration-300'
+          className='h-52 w-full object-cover transition-transform duration-300 hover:scale-105 sm:h-[220px]'
         />
         <div className="p-3 flex flex-col gap-2 w-full">
           <p className="truncate text-lg font-semibold text-slate-700">

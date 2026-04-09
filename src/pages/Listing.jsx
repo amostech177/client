@@ -126,7 +126,7 @@ export default function Listing() {
             {listing.imageUrls.map((url) => (
               <SwiperSlide key={url}>
                 <div
-                  className='h-[550px]'
+                  className='h-52 sm:h-72 md:h-96 lg:h-[550px]'
                   style={{
                     backgroundImage: `url(${url})`,
                     backgroundPosition: 'center',
@@ -138,7 +138,7 @@ export default function Listing() {
             ))}
           </Swiper>
 
-          <div className='fixed top-[13%] right-[2%] z-10 border rounded-full w-12 h-12 bg-white shadow-lg flex justify-center items-center cursor-pointer hover:shadow-2xl transition-shadow duration-300'
+          <div className='fixed top-20 right-3 z-10 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border bg-white shadow-lg transition-shadow duration-300 hover:shadow-2xl sm:top-[13%] sm:right-[2%]'
             onClick={() => {
               navigator.clipboard.writeText(window.location.href);
               setCopied(true);
@@ -152,9 +152,9 @@ export default function Listing() {
             )}
           </div>
 
-          <div className='max-w-4xl mx-auto p-3 my-7 flex flex-col gap-6'>
+          <div className='mx-auto my-6 flex max-w-4xl flex-col gap-6 px-4 py-2 sm:my-7 sm:p-3'>
             <div className='flex flex-col gap-2'>
-              <p className='text-2xl font-semibold text-slate-800'>
+              <p className='text-xl font-semibold text-slate-800 sm:text-2xl'>
                 {listing.name} - ${listing.offer
                   ? (listing.discountPrice || 0).toLocaleString('en-US')
                   : (listing.regularPrice || 0).toLocaleString('en-US')}
